@@ -13,6 +13,6 @@ class Categorie(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Int? = null,
 
-    val nom: String,
-    val description: String? = null
+    var nom: String,
+    var description: String? = null
 )

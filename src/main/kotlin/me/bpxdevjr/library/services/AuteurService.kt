@@ -63,9 +63,9 @@ class AuteurService(private val auteurRepository: AuteurRepository, private val 
             biographie = request.biographie ?: ""
         )
 
-        auteurRepository.save(auteur)
+        val savedAuteur = auteurRepository.save(auteur)
 
-        return toAuteurResponse(auteur)
+        return toAuteurResponse(savedAuteur)
     }
 
     fun updateAuteur(id: Int, request: AuteurRequest): AuteurResponse {

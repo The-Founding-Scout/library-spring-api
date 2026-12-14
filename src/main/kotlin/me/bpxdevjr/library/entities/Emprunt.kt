@@ -19,16 +19,16 @@ class Emprunt(
 
     @ManyToOne
     @JoinColumn(name = "client_id", nullable = false)
-    val client: Client,
+    var client: Client,
 
     @ManyToOne
     @JoinColumn(name = "livre_id", nullable = false)
-    val livre: Livre,
+    var livre: Livre,
 
-    val dateEmprunt: LocalDate,
+    var dateEmprunt: LocalDate,
 
     @Column(name = "date_retour_prevue")
-    val dateEcheance: LocalDate,
+    var dateEcheance: LocalDate,
 
-    val dateRetour: LocalDate? = null
+    var dateRetour: LocalDate? = null
 )

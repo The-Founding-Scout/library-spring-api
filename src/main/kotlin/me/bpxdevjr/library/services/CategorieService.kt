@@ -42,7 +42,7 @@ class CategorieService(
         val categorie =
             categorieRepository.findByIdOrNull(id) ?: throw ApiException("Categorie not found", HttpStatus.NOT_FOUND)
 
-        if (livreRepository.existsByCategorieId(categorie.id!!)) {
+        if (livreRepository.existsByCategoriesId(categorie.id!!)) {
             throw ApiException(
                 "Cannot delete a category associated with books",
                 HttpStatus.CONFLICT

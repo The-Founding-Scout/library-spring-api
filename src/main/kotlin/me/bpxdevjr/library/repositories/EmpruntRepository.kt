@@ -5,4 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 interface EmpruntRepository: JpaRepository<Emprunt, Int> {
     fun existsByClientIdAndDateRetourIsNull(clientId: Int): Boolean
+    fun existsByLivreIdAndDateRetourIsNull(livreId: Int): Boolean
 }

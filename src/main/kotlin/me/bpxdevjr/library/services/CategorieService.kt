@@ -19,7 +19,7 @@ class CategorieService(
     private val livreRepository: LivreRepository
 ) {
 
-    fun toCategorieResponse(categorie: Categorie): CategorieResponse {
+    private fun toCategorieResponse(categorie: Categorie): CategorieResponse {
         return CategorieResponse(
             id = categorie.id ?: throw Exception("Category has no ID"),
             nom = categorie.nom,
@@ -42,7 +42,7 @@ class CategorieService(
         val categorie =
             categorieRepository.findByIdOrNull(id) ?: throw ApiException("Categorie not found", HttpStatus.NOT_FOUND)
 
-        if (livreRepository.existsByCategoriesId(categorie.id!!)) {
+        if (livreRepository.existsByCategorieId(categorie.id!!)) {
             throw ApiException(
                 "Cannot delete a category associated with books",
                 HttpStatus.CONFLICT

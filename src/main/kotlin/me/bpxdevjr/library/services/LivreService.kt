@@ -5,6 +5,7 @@ import me.bpxdevjr.library.dto.livre.LivreResponse
 import me.bpxdevjr.library.entities.Livre
 import me.bpxdevjr.library.exceptions.ApiException
 import me.bpxdevjr.library.repositories.AuteurRepository
+import me.bpxdevjr.library.repositories.EmpruntRepository
 import me.bpxdevjr.library.repositories.LivreRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Service
 
 
 @Service
-class LivreService(private val livreRepository: LivreRepository, private val auteurRepository: AuteurRepository) {
+class LivreService(private val livreRepository: LivreRepository, private val auteurRepository: AuteurRepository, private val empruntRepository: EmpruntRepository) {
 
     private fun toLivreResponse(livre: Livre): LivreResponse {
         return LivreResponse(
@@ -34,7 +35,16 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
     }
 
     fun deleteBookById(id: Int) {
-        val livre = livreRepository.findByIdOrNull(id) ?: throw ApiException("Book not found", HttpStatus.NOT_FOUND)
+        val livre = livreRepository.findByIdOrNull(id)
+            ?: throw ApiException("Book not found", HttpStatus.NOT_FOUND)
+
+        if (empruntRepository.existsByLivreId(id)) {
+            throw ApiException(
+                "Cannot delete a book with loan history",
+                HttpStatus.CONFLICT
+            )
+        }
+
         livreRepository.delete(livre)
     }
 

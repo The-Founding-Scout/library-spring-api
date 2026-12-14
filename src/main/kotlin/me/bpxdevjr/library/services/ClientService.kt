@@ -59,6 +59,10 @@ class ClientService (private val clientRepository: ClientRepository, private val
             throw ApiException("Invalid email format.", HttpStatus.BAD_REQUEST)
         }
 
+        if (clientRepository.existsByEmail(request.email)) {
+            throw ApiException("Email already exists.", HttpStatus.CONFLICT)
+        }
+
         val client = Client(
             nom = request.nom,
             prenom = request.prenom,
@@ -83,6 +87,10 @@ class ClientService (private val clientRepository: ClientRepository, private val
 
         if (!request.email.contains("@")) {
             throw ApiException("Invalid email format.", HttpStatus.BAD_REQUEST)
+        }
+
+        if (client.email != request.email && clientRepository.existsByEmail(request.email)) {
+            throw ApiException("Email already exists.", HttpStatus.CONFLICT)
         }
 
         client.email = request.email

@@ -23,7 +23,7 @@ class CategorieService(
         return CategorieResponse(
             id = categorie.id ?: throw Exception("Category has no ID"),
             nom = categorie.nom,
-            description = categorie.description ?: "",
+            description = categorie.description,
         )
     }
 

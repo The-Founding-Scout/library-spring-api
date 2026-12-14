@@ -14,5 +14,5 @@ class Categorie(
     val id: Int? = null,
 
     var nom: String,
-    var description: String? = null
+    var description: String
 )

@@ -5,5 +5,6 @@ data class LivreResponse(
     val titre: String,
     val isbn: String,
     val anneePublication: Int,
-    val auteur: String
+    val auteur: String,
+    val categories: List<String>
 )

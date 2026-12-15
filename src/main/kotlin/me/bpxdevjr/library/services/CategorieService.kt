@@ -9,8 +9,6 @@ import me.bpxdevjr.library.repositories.LivreRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestBody
 
 
 @Service
@@ -31,7 +29,7 @@ class CategorieService(
         return categorieRepository.findAll().map { categorie -> toCategorieResponse(categorie) }
     }
 
-    fun getCategorieById(@PathVariable id: Int): CategorieResponse {
+    fun getCategorieById(id: Int): CategorieResponse {
         val categorie =
             categorieRepository.findByIdOrNull(id) ?: throw ApiException("Categorie not found", HttpStatus.NOT_FOUND)
 
@@ -40,19 +38,23 @@ class CategorieService(
 
     fun deleteCategorieById(id: Int) {
         val categorie =
-            categorieRepository.findByIdOrNull(id) ?: throw ApiException("Categorie not found", HttpStatus.NOT_FOUND)
+            categorieRepository.findByIdOrNull(id)
+                ?: throw ApiException("Categorie not found", HttpStatus.NOT_FOUND)
 
-        if (livreRepository.existsByCategoriesId(categorie.id!!)) {
+        val categorieId = categorie.id
+            ?: throw Exception("Category has no ID")
+
+        if (livreRepository.existsByCategoriesId(categorieId)) {
             throw ApiException(
                 "Cannot delete a category associated with books",
                 HttpStatus.CONFLICT
             )
         }
 
-        categorieRepository.deleteById(categorie.id)
+        categorieRepository.deleteById(categorieId)
     }
 
-    fun createCategorie(@RequestBody request: CategorieRequest): CategorieResponse {
+    fun createCategorie(request: CategorieRequest): CategorieResponse {
 
         if (request.nom.isBlank()) {
             throw ApiException("Nom cannot be blank", HttpStatus.BAD_REQUEST)
@@ -68,7 +70,7 @@ class CategorieService(
         return toCategorieResponse(savedCategorie)
     }
 
-    fun updateCategorie(@PathVariable id: Int, @RequestBody request: CategorieRequest): CategorieResponse {
+    fun updateCategorie(id: Int, request: CategorieRequest): CategorieResponse {
         var categorie = categorieRepository.findByIdOrNull(id) ?: throw ApiException("Categorie not found", HttpStatus.NOT_FOUND)
 
         if (request.nom.isBlank()) {

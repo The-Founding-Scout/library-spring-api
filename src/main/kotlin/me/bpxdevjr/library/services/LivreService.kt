@@ -5,15 +5,22 @@ import me.bpxdevjr.library.dto.livre.LivreResponse
 import me.bpxdevjr.library.entities.Livre
 import me.bpxdevjr.library.exceptions.ApiException
 import me.bpxdevjr.library.repositories.AuteurRepository
+import me.bpxdevjr.library.repositories.CategorieRepository
 import me.bpxdevjr.library.repositories.EmpruntRepository
 import me.bpxdevjr.library.repositories.LivreRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 
 @Service
-class LivreService(private val livreRepository: LivreRepository, private val auteurRepository: AuteurRepository, private val empruntRepository: EmpruntRepository) {
+class LivreService(
+    private val livreRepository: LivreRepository,
+    private val auteurRepository: AuteurRepository,
+    private val empruntRepository: EmpruntRepository,
+    private val categorieRepository: CategorieRepository
+) {
 
     private fun toLivreResponse(livre: Livre): LivreResponse {
         return LivreResponse(
@@ -21,7 +28,8 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
             titre = livre.titre,
             isbn = livre.isbn,
             anneePublication = livre.anneePublication,
-            auteur = "${livre.auteur.prenom} ${livre.auteur.nom}"
+            auteur = "${livre.auteur.prenom} ${livre.auteur.nom}",
+            categories = livre.categories.map { categorie -> categorie.nom }
         )
     }
 
@@ -69,11 +77,18 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
         val auteur = auteurRepository.findByIdOrNull(request.auteurId)
             ?: throw ApiException("Author not found", HttpStatus.NOT_FOUND)
 
+        val categories = categorieRepository.findAllById(request.categorieIds)
+
+        if (categories.size != request.categorieIds.distinct().size) {
+            throw ApiException("One or more categories not found", HttpStatus.NOT_FOUND)
+        }
+
         val livre = Livre(
             titre = request.titre,
             isbn = request.isbn,
             anneePublication = request.anneePublication,
-            auteur = auteur
+            auteur = auteur,
+            categories = categories.toMutableSet()
         )
 
         val savedBook = livreRepository.save(livre)
@@ -81,9 +96,16 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
         return toLivreResponse(savedBook)
     }
 
+    @Transactional
     fun updateBook(id: Int, request: LivreRequest): LivreResponse {
         val livre = livreRepository.findByIdOrNull(id)
             ?: throw ApiException("Book not found", HttpStatus.NOT_FOUND)
+
+        val categories = categorieRepository.findAllById(request.categorieIds)
+
+        if (categories.size != request.categorieIds.distinct().size) {
+            throw ApiException("One or more categories not found", HttpStatus.NOT_FOUND)
+        }
 
         if (request.titre.isBlank() || request.isbn.isBlank()) {
             throw ApiException("Invalid book information", HttpStatus.BAD_REQUEST)
@@ -104,6 +126,9 @@ class LivreService(private val livreRepository: LivreRepository, private val aut
         livre.isbn = request.isbn
         livre.anneePublication = request.anneePublication
         livre.auteur = auteur
+
+        livre.categories.clear()
+        livre.categories.addAll(categories)
 
         val updatedLivre = livreRepository.save(livre)
 
